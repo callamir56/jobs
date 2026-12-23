@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Creator Panel</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-panel">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <div class="logo-icon">
+                    <i class="fas fa-briefcase"></i>
+                </div>
+                <h1 class="logo-text">
+                    <span class="text-primary">Job Creator</span>
+                    <span class="text-secondary">Panel</span>
+                </h1>
+            </div>
+            <div class="loading-spinner">
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring"></div>
+            </div>
+            <div class="loading-text">Initializing System</div>
+            <div class="loading-subtext">Setting up interface<span class="loading-dots"></span></div>
+        </div>
+    </div>
+
+    <!-- Main Panel Container -->
+    <div id="jobCreatorPanel" class="panel-container loading">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <div class="logo-content">
+                        <span class="logo-title">Job Creator</span>
+                        <span class="logo-subtitle">Management Panel</span>
+                    </div>
+                </div>
+                <button id="sidebarToggle" class="sidebar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">
+                        <i class="fas fa-cogs"></i>
+                        <span>Management</span>
+                    </div>
+                    <ul class="nav-menu">
+                        <li class="nav-item active" data-section="jobsManagement">
+                            <a href="#" class="nav-link">
+                                <div class="nav-icon">
+                                    <i class="fas fa-briefcase"></i>
+                                </div>
+                                <div class="nav-content">
+                                    <span class="nav-text">Jobs</span>
+                                    <span class="nav-desc">Create & Manage Jobs</span>
+                                </div>
+                            </a>
+                        </li>
+                        <li class="nav-item" data-section="locationsManagement">
+                            <a href="#" class="nav-link">
+                                <div class="nav-icon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div class="nav-content">
+                                    <span class="nav-text">Locations</span>
+                                    <span class="nav-desc">Job Locations</span>
+                                </div>
+                            </a>
+                        </li>
+                        <li class="nav-item" data-section="publicMarkersManagement">
+                            <a href="#" class="nav-link">
+                                <div class="nav-icon">
+                                    <i class="fas fa-map-pin"></i>
+                                </div>
+                                <div class="nav-content">
+                                    <span class="nav-text">Public Markers</span>
+                                    <span class="nav-desc">Public Access Points</span>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-section-title">
+                        <i class="fas fa-lightning-bolt"></i>
+                        <span>Quick Actions</span>
+                    </div>
+                    <ul class="nav-menu">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" id="quickCreateJob">
+                                <div class="nav-icon">
+                                    <i class="fas fa-plus-circle"></i>
+                                </div>
+                                <div class="nav-content">
+                                    <span class="nav-text">New Job</span>
+                                </div>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" id="quickCreateLocation">
+                                <div class="nav-icon">
+                                    <i class="fas fa-map-pin"></i>
+                                </div>
+                                <div class="nav-content">
+                                    <span class="nav-text">New Location</span>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <button id="closePanel" class="sidebar-close-btn">
+                    <i class="fas fa-power-off"></i>
+                    <span class="nav-text">Close Panel</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Content Header -->
+            <div class="content-header">
+                <div class="header-main">
+                    <div class="content-title">
+                        <h1 id="contentTitle">Jobs Management</h1>
+                        <p id="contentDescription">Create and manage custom jobs</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="search-container">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" placeholder="Search jobs..." id="searchInput">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Body -->
+            <div class="content-body">
+                <!-- Jobs Management Section -->
+                <div id="jobsManagement" class="content-section active">
+                    <div class="section-toolbar">
+                        <div class="toolbar-left">
+                            <div class="section-stats">
+                                <div class="stat-card">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-briefcase"></i>
+                                    </div>
+                                    <div class="stat-content">
+                                        <span class="stat-number" id="jobsCount">0</span>
+                                        <span class="stat-label">Total Jobs</span>
+                                    </div>
+                                </div>
+                                <div class="stat-card">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                    <div class="stat-content">
+                                        <span class="stat-number" id="activeJobsCount">0</span>
+                                        <span class="stat-label">Active</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="toolbar-right">
+                            <button id="createJob" class="action-btn primary">
+                                <i class="fas fa-plus"></i>
+                                <span>Create Job</span>
+                            </button>
+                            <button id="refreshJobs" class="action-btn secondary">
+                                <i class="fas fa-sync-alt"></i>
+                                <span>Refresh Data</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="jobsList" class="items-grid"></div>
+                </div>
+
+                <!-- Locations Management Section -->
+                <div id="locationsManagement" class="content-section">
+                    <div class="section-toolbar">
+                        <div class="toolbar-left">
+                            <div class="section-stats">
+                                <div class="stat-card">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </div>
+                                    <div class="stat-content">
+                                        <span class="stat-number" id="locationsCount">0</span>
+                                        <span class="stat-label">Locations</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="toolbar-right">
+                            <div class="dropdown">
+                                <button id="createLocationBtn" class="action-btn primary dropdown-toggle">
+                                    <i class="fas fa-plus"></i>
+                                    <span>Create Location</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="dropdown-menu" id="locationTypeMenu">
+                                    <a href="#" data-type="wardrobe"><i class="fas fa-shirt"></i> Wardrobe</a>
+                                    <a href="#" data-type="register"><i class="fas fa-cash-register"></i> Register</a>
+                                    <a href="#" data-type="crafting"><i class="fas fa-hammer"></i> Crafting Station</a>
+                                    <a href="#" data-type="bossmenu"><i class="fas fa-briefcase"></i> Boss Menu</a>
+                                    <a href="#" data-type="shop"><i class="fas fa-shop"></i> Shop</a>
+                                    <a href="#" data-type="seller"><i class="fas fa-user-tie"></i> Seller</a>
+                                    <a href="#" data-type="duty"><i class="fas fa-clock"></i> Duty Toggle</a>
+                                    <a href="#" data-type="stash"><i class="fas fa-box"></i> Stash</a>
+                                </div>
+                            </div>
+                            <button id="refreshLocations" class="action-btn secondary">
+                                <i class="fas fa-sync-alt"></i>
+                                <span>Refresh Data</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="locationsList" class="items-grid"></div>
+                </div>
+
+                <!-- Public Markers Management Section -->
+                <div id="publicMarkersManagement" class="content-section">
+                    <div class="section-toolbar">
+                        <div class="toolbar-left">
+                            <div class="section-stats">
+                                <div class="stat-card">
+                                    <div class="stat-icon">
+                                        <i class="fas fa-map-pin"></i>
+                                    </div>
+                                    <div class="stat-content">
+                                        <span class="stat-number" id="publicMarkersCount">0</span>
+                                        <span class="stat-label">Public Markers</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="toolbar-right">
+                            <div class="dropdown">
+                                <button id="createPublicLocationBtn" class="action-btn primary dropdown-toggle">
+                                    <i class="fas fa-plus"></i>
+                                    <span>Create Public Location</span>
+                                    <i class="fas fa-chevron-down"></i>
+                                </button>
+                                <div class="dropdown-menu" id="publicLocationTypeMenu">
+                                    <a href="#" data-type="wardrobe"><i class="fas fa-shirt"></i> Public Wardrobe</a>
+                                    <a href="#" data-type="register"><i class="fas fa-cash-register"></i> Public Register</a>
+                                    <a href="#" data-type="crafting"><i class="fas fa-hammer"></i> Public Crafting</a>
+                                    <a href="#" data-type="shop"><i class="fas fa-shop"></i> Public Shop</a>
+                                    <a href="#" data-type="seller"><i class="fas fa-user-tie"></i> Public Seller</a>
+                                    <a href="#" data-type="stash"><i class="fas fa-box"></i> Public Stash</a>
+                                </div>
+                            </div>
+                            <button id="refreshPublicMarkers" class="action-btn secondary">
+                                <i class="fas fa-sync-alt"></i>
+                                <span>Refresh Data</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="publicMarkersList" class="items-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Modal -->
+        <div id="modalOverlay" class="modal-overlay">
+            <div class="modal-container">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 id="modalTitle">Form</h3>
+                        <button id="closeModal" class="close-btn">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body" id="modalBody">
+                        <!-- Dynamic form content -->
+                    </div>
+                    <div class="modal-footer">
+                        <button id="modalCancel" class="btn-cancel">
+                            <i class="fas fa-times"></i>
+                            <span>Cancel</span>
+                        </button>
+                        <button id="modalSubmit" class="btn-submit">
+                            <i class="fas fa-check"></i>
+                            <span>Submit</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmation Modal -->
+        <div id="confirmOverlay" class="modal-overlay">
+            <div class="modal-container" style="max-width: 500px;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 id="confirmTitle">Confirm Action</h3>
+                        <button id="closeConfirm" class="close-btn">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body" style="padding: 32px;">
+                        <p id="confirmMessage" style="color: var(--text-secondary); font-size: 1rem; line-height: 1.6;">
+                            Are you sure you want to proceed?
+                        </p>
+                    </div>
+                    <div class="modal-footer">
+                        <button id="confirmCancel" class="btn-cancel">
+                            <i class="fas fa-times"></i>
+                            <span>Cancel</span>
+                        </button>
+                        <button id="confirmAccept" class="btn-submit" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                            <i class="fas fa-trash"></i>
+                            <span>Delete</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
