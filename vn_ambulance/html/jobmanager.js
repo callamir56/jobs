@@ -107,8 +107,9 @@ function jmOpenWin(key) {
     win.classList.remove('hidden');
     win.style.display = 'flex';
     win.style.zIndex = ++jmZ;
-    // Fixed full-page geometry (inline beats stale stylesheet caches;
-    // the index.html inline sizes are only a first-paint fallback).
+    // Fixed geometry inside the compact panel (inline beats stale
+    // stylesheet caches; the index.html inline sizes are only a
+    // first-paint fallback).
     win.style.left = '14px';
     win.style.top = '52px';
     win.style.width = 'calc(100% - 28px)';
@@ -530,21 +531,22 @@ async function jmShow(payload) {
         desktop.style.setProperty('background', 'linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px), linear-gradient(180deg, #080a0b 0%, #050606 100%)', 'important');
         desktop.style.setProperty('background-size', '28px 28px, 28px 28px, 100% 100%', 'important');
     }
-    // Fullscreen monitor, applied INLINE so it wins even when the NUI
+    // Compact monitor, applied INLINE so it wins even when the NUI
     // serves a stale cached ui.css: macboss.css otherwise renders the
-    // iMac chassis scaled down + inset with a silver chin, making the
-    // "monitor" smaller than the black page behind it. The panel must
-    // fill the whole screen, exactly like plt's /managedepts page.
-    container.dataset.fullscreen = '1';
+    // iMac chassis at its big 1728x972 scaled size with a silver chin.
+    // The panel is a small centred window (~1040x640) — NOT fullscreen,
+    // so it does not take the whole page and the game stays visible
+    // around it.
+    container.dataset.compact = '1';
     const chassis = container.querySelector('#jm-mac-chassis');
     if (chassis) {
-        chassis.style.setProperty('width', '100vw', 'important');
-        chassis.style.setProperty('height', '100vh', 'important');
-        chassis.style.setProperty('border-radius', '0', 'important');
-        chassis.style.setProperty('border', '0', 'important');
+        chassis.style.setProperty('width', 'min(1040px, 92vw)', 'important');
+        chassis.style.setProperty('height', 'min(640px, 86vh)', 'important');
+        chassis.style.setProperty('border-radius', '16px', 'important');
+        chassis.style.setProperty('border', '1px solid rgba(255,255,255,0.14)', 'important');
         chassis.style.setProperty('transform', 'none', 'important');
         chassis.style.setProperty('background', '#050606', 'important');
-        chassis.style.setProperty('box-shadow', 'none', 'important');
+        chassis.style.setProperty('box-shadow', '0 30px 90px rgba(0,0,0,0.65)', 'important');
     }
     const chin = container.querySelector('.chassis-front');
     if (chin) chin.style.setProperty('display', 'none', 'important');
@@ -588,8 +590,8 @@ let jmDragBound = false;
 
 function jmInitDrag() {
     if (jmDragBound) return;
-    // Fullscreen panel: windows are fixed full-size, dragging disabled.
-    if (document.getElementById('job-manager-container')?.dataset.fullscreen === '1') return;
+    // Compact panel: windows fill the panel, so dragging is disabled.
+    if (document.getElementById('job-manager-container')?.dataset.compact === '1') return;
     jmDragBound = true;
 
     document.querySelectorAll('#job-manager-container .mac-window').forEach(win => {

@@ -498,24 +498,27 @@
 #job-manager-container {
     align-items: center;
     justify-content: center;
-    background: rgba(3, 6, 12, 0.72);
-    backdrop-filter: blur(4px);
+    /* Light dim only: the panel is small and centred, the game stays
+       visible around it — it must not cover the whole page. */
+    background: rgba(3, 6, 12, 0.5);
+    backdrop-filter: blur(3px);
 }
 
 #job-manager-container #jm-mac-chassis {
-    /* Full-page panel, exactly like plt_departments' /managedepts:
-       fills the whole screen edge-to-edge on a black background. */
+    /* Compact centred panel (~1040x640), NOT fullscreen: a small
+       black monitor window in the middle of the screen. */
     position: relative;
-    width: 100vw;
-    height: 100vh;
+    width: min(1040px, 92vw);
+    height: min(640px, 86vh);
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border-radius: 0;
-    border: 0;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
     background: #050606 !important;
-    box-shadow: none;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
     transform: none !important;
+    flex: 0 0 auto;
 }
 
 #job-manager-container .chassis-front {
@@ -669,10 +672,10 @@
 
 /* windows */
 #job-manager-container .mac-window {
-    /* Full-page content area: finder bar on top, dock bar at the bottom,
-       same geometry as plt's manager page. The inline left/top/width/
-       height from index.html are overridden !important on purpose, so
-       windows are fixed full-size instead of floating/draggable. */
+    /* Content area inside the compact panel: finder bar on top, dock
+       bar at the bottom. The inline left/top/width/height from
+       index.html are overridden !important on purpose, so windows are
+       fixed to fill the small panel instead of floating/draggable. */
     position: absolute;
     left: 14px !important;
     top: 52px !important;

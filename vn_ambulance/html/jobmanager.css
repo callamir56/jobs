@@ -55,17 +55,18 @@
     flex-direction: column;
 }
 
-/* Full-page black panel, exactly like plt's /managedepts page.
-   !important so these win over the macboss.css iMac chassis styles
-   (scaled + inset monitor with a silver chin) even if ui.css is stale. */
+/* Compact centred black panel (~1040x640) — NOT fullscreen: it must
+   not take the whole page. !important so these win over the macboss.css
+   iMac chassis styles (1728x972 scaled monitor + silver chin) even if
+   ui.css is stale. */
 #job-manager-container #jm-mac-chassis {
-    width: 100vw !important;
-    height: 100vh !important;
-    border-radius: 0 !important;
-    border: 0 !important;
+    width: min(1040px, 92vw) !important;
+    height: min(640px, 86vh) !important;
+    border-radius: 16px !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
     transform: none !important;
     background: #050606 !important;
-    box-shadow: none !important;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65) !important;
 }
 
 #job-manager-container .chassis-front {
