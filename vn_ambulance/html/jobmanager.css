@@ -1,0 +1,48 @@
+/* =====================================================================
+   ADMIN JOB MANAGER (/ambulance) — small additions on top of macboss.css
+   Reuses the .ems-* component styles; only layout helpers live here.
+   ===================================================================== */
+#job-manager-container {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 12500;
+}
+
+#job-manager-container .ems-toast-host,
+.ems-toast-host {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    z-index: 13000;
+    pointer-events: none;
+}
+
+#job-manager-container .ems-app-body { gap: 12px; }
+
+.jm-create-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 90px 110px;
+    gap: 8px;
+}
+
+/* the manager uses light inputs on a light window, same as the boss desktop */
+#job-manager-container .ems-row code,
+#job-manager-container code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    background: rgba(0, 0, 0, 0.06);
+    border-radius: 4px;
+    padding: 1px 5px;
+}
+
+#job-manager-container .ems-btn[disabled] { cursor: not-allowed; }
+#job-manager-container select.ems-input { cursor: pointer; }

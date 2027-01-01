@@ -1,0 +1,1104 @@
+/* =====================================================================
+   vn_ambulance — UNIFIED UI LAYER  (loaded last, wins over everything)
+   ---------------------------------------------------------------------
+   Both panels (F6 field menu + /ambulance job manager) are styled here
+   from scratch, so they no longer depend on boss.css / macboss.css /
+   jobmenu.css from the police pack. One theme, one geometry, no
+   inherited leftovers — this is what fixes "empty / broken / weird shape".
+   ===================================================================== */
+
+:root {
+    --vn-bg: #070b11;
+    --vn-panel: #101722;
+    --vn-panel-2: #151d29;
+    --vn-line: rgba(255, 255, 255, 0.09);
+    --vn-line-strong: rgba(255, 255, 255, 0.16);
+    --vn-text: #eaf0f7;
+    --vn-muted: #8b98a9;
+    --vn-accent: #e5484d;
+    --vn-accent-2: #b02a30;
+    --vn-ok: #22c55e;
+    --vn-warn: #f5a524;
+    --vn-info: #3b82f6;
+    --vn-radius: 14px;
+    --vn-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ---------------------------------------------------------------- */
+/* shared shell                                                      */
+/* ---------------------------------------------------------------- */
+#officer-menu-container,
+#job-manager-container {
+    position: fixed;
+    inset: 0;
+    display: none;
+    font-family: var(--vn-font);
+    color: var(--vn-text);
+    z-index: 2147483000;
+    -webkit-font-smoothing: antialiased;
+}
+
+#officer-menu-container.visible,
+#job-manager-container.visible {
+    display: flex;
+}
+
+#officer-menu-container .hidden,
+#job-manager-container .hidden {
+    display: none !important;
+}
+
+#officer-menu-container *,
+#job-manager-container * {
+    box-sizing: border-box;
+}
+
+/* ---------------------------------------------------------------- */
+/* 0) BOSS DESKTOP (shares the unified shell with the job manager)   */
+/* ---------------------------------------------------------------- */
+#boss-menu-container {
+    font-family: var(--vn-font);
+}
+
+/* macboss.css hides .macos-desktop by default (plt reveals it in JS).
+   Guarantee the same dark desktop surface as the job manager even if
+   the JS reveal is missed, and drop the dependency on the plt
+   wallpaper.jpg asset that does not exist in this resource. */
+#boss-menu-container .macos-desktop {
+    display: flex;
+    flex-direction: column;
+    background:
+        radial-gradient(900px 500px at 15% -10%, #1c2b45 0%, transparent 65%),
+        radial-gradient(700px 420px at 95% 0%, #2a1620 0%, transparent 60%),
+        linear-gradient(180deg, #0b111a 0%, #070b11 100%);
+}
+
+#boss-menu-container .hidden {
+    display: none !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* 1) F6 FIELD MENU                                                  */
+/* ---------------------------------------------------------------- */
+#officer-menu-container {
+    justify-content: flex-end;
+    align-items: stretch;
+    background: linear-gradient(90deg, rgba(3, 6, 12, 0.15), rgba(3, 6, 12, 0.72));
+    backdrop-filter: blur(3px);
+}
+
+#officer-menu-container .officer-menu-wrapper {
+    width: 440px;
+    max-width: 94vw;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 22px 22px;
+    background: linear-gradient(180deg, #121a26 0%, #0a101b 100%);
+    border-left: 1px solid var(--vn-line);
+    box-shadow: -28px 0 90px rgba(0, 0, 0, 0.6);
+    animation: vnSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes vnSlideIn {
+    from { transform: translateX(46px); opacity: 0; }
+    to   { transform: translateX(0);    opacity: 1; }
+}
+
+/* header */
+#officer-menu-container .officer-menu-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+#officer-menu-container .officer-menu-header h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+#officer-menu-container .officer-menu-header p {
+    margin: 7px 0 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--vn-muted);
+    max-width: 290px;
+}
+
+#officer-menu-container .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+}
+
+#officer-menu-container .signal-icon,
+#officer-menu-container .close-officer-menu {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--vn-line);
+    cursor: pointer;
+    transition: 0.16s;
+}
+
+#officer-menu-container .signal-icon {
+    color: #8ee6a8;
+    cursor: default;
+}
+
+#officer-menu-container .close-officer-menu:hover {
+    background: var(--vn-accent);
+    border-color: var(--vn-accent);
+    color: #fff;
+}
+
+#officer-menu-container .officer-menu-separator {
+    display: none;
+}
+
+/* tabs */
+#officer-menu-container .officer-menu-tabs-wrapper {
+    margin: 18px 0 16px;
+}
+
+#officer-menu-container .officer-menu-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--vn-line);
+}
+
+#officer-menu-container .officer-menu-tabs .tab {
+    flex: 1 1 0;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    font-size: 13px;
+    color: #8b98a9;
+    cursor: pointer;
+    transition: 0.16s;
+    position: relative;
+}
+
+#officer-menu-container .officer-menu-tabs .tab:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+#officer-menu-container .officer-menu-tabs .tab.active {
+    color: #fff;
+    background: linear-gradient(135deg, var(--vn-accent), var(--vn-accent-2));
+    box-shadow: 0 8px 20px rgba(229, 72, 77, 0.32);
+}
+
+/* views */
+#officer-menu-container #job-view-interaction,
+#officer-menu-container #job-view-dispatch,
+#officer-menu-container #job-view-objects,
+#officer-menu-container #job-view-poses,
+#officer-menu-container #job-view-radio {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 2px;
+}
+
+#officer-menu-container ::-webkit-scrollbar,
+#job-manager-container ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+#officer-menu-container ::-webkit-scrollbar-thumb,
+#job-manager-container ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+}
+
+/* hexagon action grid */
+#officer-menu-container .hexagon-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+}
+
+#officer-menu-container .hex-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 104px);
+    grid-auto-rows: 118px;
+    gap: 12px 18px;
+    justify-content: center;
+    align-content: center;
+    width: 100%;
+}
+
+#officer-menu-container .hex-item {
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+#officer-menu-container .hex-item.pos-7 {
+    grid-column: 2;
+}
+
+#officer-menu-container .hex-shape {
+    width: 100px;
+    height: 112px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.035));
+    border: 1px solid var(--vn-line);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    transition: 0.18s;
+}
+
+#officer-menu-container .hex-item:hover .hex-shape {
+    background: linear-gradient(160deg, var(--vn-accent), var(--vn-accent-2));
+    border-color: transparent;
+    transform: translateY(-2px);
+}
+
+#officer-menu-container .hex-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #dfe8f2;
+    text-align: center;
+}
+
+#officer-menu-container .hex-inner i {
+    font-size: 19px;
+    color: #fff;
+}
+
+/* ---------------------------------------------------------------- */
+/* 2) shared app components (used by BOTH panels)                     */
+/* ---------------------------------------------------------------- */
+.ems-job-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 6px;
+}
+
+.ems-job-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ems-job-card {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 13px 14px;
+    border-radius: var(--vn-radius);
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--vn-line);
+}
+
+.ems-job-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.ems-job-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--vn-muted);
+}
+
+.ems-job-card-meta i {
+    margin-right: 4px;
+    opacity: 0.75;
+}
+
+.ems-job-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ems-job-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+    white-space: nowrap;
+}
+
+.ems-job-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    display: inline-block;
+}
+
+.ems-job-pill.pending  { color: var(--vn-warn); background: rgba(245, 165, 36, 0.14); }
+.ems-job-pill.accepted { color: #7cb0ff;       background: rgba(59, 130, 246, 0.16); }
+.ems-job-pill.onscene  { color: #6ee7a0;       background: rgba(34, 197, 94, 0.16); }
+
+.ems-job-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #dbe4ee;
+    background: rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    transition: 0.15s;
+}
+
+.ems-job-btn:hover { filter: brightness(1.14); }
+.ems-job-btn:active { transform: scale(0.98); }
+
+.ems-job-btn.primary {
+    background: linear-gradient(135deg, var(--vn-accent), var(--vn-accent-2));
+    color: #fff;
+}
+
+.ems-job-btn.ghost {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--vn-line);
+}
+
+.ems-job-btn.danger {
+    background: rgba(229, 72, 77, 0.16);
+    color: #ff9a9d;
+}
+
+.ems-job-btn.wide {
+    width: 100%;
+}
+
+.ems-job-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 190px;
+    padding: 18px;
+    text-align: center;
+    color: var(--vn-muted);
+}
+
+.ems-job-empty i {
+    font-size: 26px;
+    opacity: 0.7;
+}
+
+.ems-job-empty p {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #dbe4ee;
+}
+
+.ems-job-empty span {
+    font-size: 11px;
+    line-height: 1.55;
+    max-width: 265px;
+}
+
+.ems-job-error {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px;
+    border-radius: var(--vn-radius);
+    background: rgba(229, 72, 77, 0.1);
+    border: 1px solid rgba(229, 72, 77, 0.34);
+    font-size: 11.5px;
+    color: #ffb4b6;
+}
+
+.ems-job-error strong {
+    color: #fff;
+    font-size: 12.5px;
+}
+
+/* poses */
+#officer-menu-container .poses-grid-container {
+    padding-bottom: 6px;
+}
+
+#officer-menu-container .poses-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+#officer-menu-container .pose-grid-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 74px;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #dfe8f2;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--vn-line);
+    cursor: pointer;
+    transition: 0.16s;
+}
+
+#officer-menu-container .pose-grid-item:hover {
+    background: rgba(229, 72, 77, 0.16);
+    border-color: rgba(229, 72, 77, 0.4);
+}
+
+/* ---------------------------------------------------------------- */
+/* 3) /ambulance JOB MANAGER                                         */
+/* ---------------------------------------------------------------- */
+#job-manager-container {
+    align-items: center;
+    justify-content: center;
+    background: rgba(3, 6, 12, 0.72);
+    backdrop-filter: blur(4px);
+}
+
+#job-manager-container #jm-mac-chassis {
+    position: relative;
+    width: min(1460px, 96vw);
+    height: min(880px, 92vh);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid var(--vn-line-strong);
+    background: var(--vn-bg);
+    box-shadow: 0 50px 140px rgba(0, 0, 0, 0.7);
+    transform: none !important;
+}
+
+#job-manager-container #jm-mac-chassis::after {
+    display: none !important;
+}
+
+#job-manager-container .screen-area {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0 !important;
+    background: transparent !important;
+    display: flex !important;
+    border: 0 !important;
+}
+
+#job-manager-container .crt-screen {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    position: relative;
+}
+
+#job-manager-container .macos-desktop {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background:
+        radial-gradient(900px 500px at 15% -10%, #1c2b45 0%, transparent 65%),
+        radial-gradient(700px 420px at 95% 0%, #2a1620 0%, transparent 60%),
+        linear-gradient(180deg, #0b111a 0%, #070b11 100%);
+}
+
+/* finder bar */
+#job-manager-container .finder-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 38px;
+    padding: 0 16px;
+    font-size: 11.5px;
+    color: #b7c3d3;
+    background: rgba(9, 13, 20, 0.75);
+    border-bottom: 1px solid var(--vn-line);
+}
+
+#job-manager-container .pear-logo-small {
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, var(--vn-accent), var(--vn-accent-2));
+}
+
+#job-manager-container .finder-items {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+#job-manager-container .finder-items .active {
+    color: #fff;
+    font-weight: 600;
+}
+
+#job-manager-container .system-stats {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #93a1b3;
+}
+
+/* dock */
+#job-manager-container .mac-dock-container {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 14px;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 6;
+}
+
+#job-manager-container .mac-dock {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 18px;
+    background: rgba(16, 23, 34, 0.82);
+    border: 1px solid var(--vn-line);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+    pointer-events: auto;
+}
+
+#job-manager-container .dock-item {
+    width: 66px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.16s;
+}
+
+#job-manager-container .dock-item:hover {
+    background: rgba(255, 255, 255, 0.07);
+    transform: translateY(-3px);
+}
+
+#job-manager-container .dock-item.app-open .dock-icon {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+#job-manager-container .dock-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+}
+
+#job-manager-container .dock-icon i { color: #fff; }
+
+#job-manager-container .dock-label {
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    color: #aeb9c7;
+}
+
+#job-manager-container .dock-separator {
+    width: 1px;
+    align-self: stretch;
+    margin: 6px 4px;
+    background: var(--vn-line-strong);
+}
+
+/* windows */
+#job-manager-container .mac-window {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    min-width: 420px;
+    max-width: calc(100% - 28px);
+    max-height: calc(100% - 28px);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--vn-panel);
+    border: 1px solid var(--vn-line-strong);
+    box-shadow: 0 26px 80px rgba(0, 0, 0, 0.6);
+}
+
+#job-manager-container .mac-window.hidden { display: none !important; }
+
+#job-manager-container .win-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 38px;
+    padding: 0 14px;
+    background: linear-gradient(180deg, #1a2331, #141b26);
+    border-bottom: 1px solid var(--vn-line);
+    cursor: grab;
+}
+
+#job-manager-container .win-close {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--vn-accent);
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+#job-manager-container .win-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #dbe4ee;
+}
+
+#job-manager-container .win-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#job-manager-container .win-content > div {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* app body + tables */
+#job-manager-container .ems-app-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px 16px;
+}
+
+#job-manager-container .ems-stats {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+#job-manager-container .ems-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--vn-line);
+}
+
+#job-manager-container .ems-stat span {
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--vn-muted);
+}
+
+#job-manager-container .ems-stat strong {
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+}
+
+#job-manager-container .ems-toolbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+#job-manager-container .ems-search {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--vn-line);
+    color: var(--vn-muted);
+    font-size: 12px;
+}
+
+#job-manager-container .ems-search input {
+    flex: 1 1 auto;
+    height: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--vn-text);
+    font-family: inherit;
+    font-size: 12px;
+}
+
+#job-manager-container .ems-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+#job-manager-container .ems-row {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--vn-line);
+}
+
+#job-manager-container .ems-row:hover {
+    background: rgba(255, 255, 255, 0.055);
+}
+
+#job-manager-container .ems-row-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+#job-manager-container .ems-row-text { min-width: 0; }
+
+#job-manager-container .ems-row-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#job-manager-container .ems-row-sub {
+    margin-top: 3px;
+    font-size: 10.5px;
+    color: var(--vn-muted);
+}
+
+#job-manager-container .ems-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+#job-manager-container code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+}
+
+#job-manager-container .ems-input {
+    height: 34px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0 10px;
+    border-radius: 9px;
+    border: 1px solid var(--vn-line-strong);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--vn-text);
+    font-family: inherit;
+    font-size: 12px;
+    outline: 0;
+}
+
+#job-manager-container .ems-input:focus {
+    border-color: rgba(229, 72, 77, 0.6);
+}
+
+#job-manager-container .ems-input.sm {
+    height: 30px;
+    font-size: 11.5px;
+}
+
+#job-manager-container select.ems-input { cursor: pointer; }
+
+#job-manager-container .ems-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #dbe4ee;
+    background: rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    transition: 0.15s;
+    white-space: nowrap;
+}
+
+#job-manager-container .ems-btn:hover { filter: brightness(1.14); }
+
+#job-manager-container .ems-btn.sm {
+    height: 30px;
+    padding: 0 10px;
+    font-size: 11px;
+}
+
+#job-manager-container .ems-btn.primary {
+    background: linear-gradient(135deg, var(--vn-accent), var(--vn-accent-2));
+    color: #fff;
+}
+
+#job-manager-container .ems-btn.ghost {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--vn-line);
+}
+
+#job-manager-container .ems-btn.danger {
+    background: rgba(229, 72, 77, 0.16);
+    color: #ff9a9d;
+}
+
+#job-manager-container .ems-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.08);
+    flex: 0 0 auto;
+}
+
+#job-manager-container .ems-avatar.on {
+    background: rgba(34, 197, 94, 0.18);
+    color: #6ee7a0;
+}
+
+#job-manager-container .ems-rank-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fff;
+    flex: 0 0 auto;
+}
+
+#job-manager-container .status-tag {
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.09);
+    color: #cbd5e1;
+    white-space: nowrap;
+}
+
+#job-manager-container .status-tag.success {
+    background: rgba(34, 197, 94, 0.16);
+    color: #6ee7a0;
+}
+
+#job-manager-container .ems-empty {
+    flex: 1 1 auto;
+    display: grid;
+    place-items: center;
+    min-height: 120px;
+    font-size: 12px;
+    color: var(--vn-muted);
+}
+
+#job-manager-container .ems-empty p { margin: 0; }
+
+#job-manager-container .ems-hire,
+#job-manager-container .ems-app-body > form {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--vn-line);
+}
+
+#job-manager-container .ems-hire-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--vn-muted);
+}
+
+#job-manager-container .jm-create-grid,
+#job-manager-container .ems-hire-form {
+    display: grid;
+    grid-template-columns: minmax(120px, 1fr) minmax(150px, 1.3fr) 90px auto;
+    gap: 8px;
+    align-items: center;
+}
+
+#job-manager-container .jm-create-grid .ems-btn,
+#job-manager-container .ems-hire-form .ems-btn {
+    height: 34px;
+}
+
+#job-manager-container .ems-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 10.5px;
+    line-height: 1.5;
+    color: var(--vn-muted);
+}
+
+/* toasts */
+#job-manager-container .ems-toast-host {
+    position: absolute;
+    left: 50%;
+    bottom: 96px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 40;
+    pointer-events: none;
+}
+
+#job-manager-container .ems-toast {
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #eaf0f7;
+    background: rgba(20, 27, 38, 0.96);
+    border: 1px solid var(--vn-line-strong);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    animation: vnToastIn 0.18s ease-out;
+}
+
+#job-manager-container .ems-toast.error { border-color: rgba(229, 72, 77, 0.6); color: #ffb4b6; }
+#job-manager-container .ems-toast.success { border-color: rgba(34, 197, 94, 0.5); color: #9df0bd; }
+#job-manager-container .ems-toast.out { opacity: 0; transition: opacity 0.4s; }
+
+@keyframes vnToastIn {
+    from { transform: translateY(8px); opacity: 0; }
+    to   { transform: translateY(0);   opacity: 1; }
+}
+
+/* boot screen */
+#job-manager-container #jm-boot {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: #05080d;
+    z-index: 30;
+}
+
+#job-manager-container #jm-boot .pear-logo-large {
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, var(--vn-accent), var(--vn-accent-2));
+}
+
+#job-manager-container #jm-boot .progress-bar {
+    width: 210px;
+    height: 4px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+#job-manager-container #jm-boot .progress-fill {
+    width: 45%;
+    height: 100%;
+    background: var(--vn-accent);
+    animation: vnBoot 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes vnBoot {
+    from { margin-left: 0; }
+    to   { margin-left: 55%; }
+}
