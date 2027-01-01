@@ -46,3 +46,11 @@
 
 #job-manager-container .ems-btn[disabled] { cursor: not-allowed; }
 #job-manager-container select.ems-input { cursor: pointer; }
+
+/* Belt-and-suspenders: macboss.css hides .macos-desktop by default.
+   Never let the manager desktop itself be hidden, even if ui.css is
+   missing/stale in a partially replaced resource folder. */
+#job-manager-container .macos-desktop {
+    display: flex;
+    flex-direction: column;
+}

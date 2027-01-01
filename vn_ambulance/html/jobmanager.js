@@ -140,12 +140,22 @@ function jmCloseAll() {
 /* Data                                                               */
 /* ------------------------------------------------------------------ */
 async function jmLoadJobs() {
-    const res = await jmPost('jmJobs', {});
-    if (!res || res.__error || (!res.jobs && !res.protected)) {
+    // Never let a slow/hung server callback leave the panel stuck: race the
+    // NUI request against a timeout and surface an error in the window
+    // (with a Refresh button) instead of a black/empty desktop.
+    let timedOut = false;
+    const res = await Promise.race([
+        jmPost('jmJobs', {}),
+        new Promise(resolve => setTimeout(() => {
+            timedOut = true;
+            resolve({ __error: true, message: 'The server did not answer the job list request in time. Check the server console (oxmysql / jobs table) and press Refresh.' });
+        }, 8000))
+    ]);
+    if (timedOut || !res || res.__error || (!res.jobs && !res.protected)) {
         jmState.error = (res && res.message) || 'The server did not answer the job list request.';
         return;
     }
-    jmState.error = null;
+    jmState.error = res.error || null;
     jmState.data = { jobs: res.jobs || [], protected: res.protected || [] };
     if (!jmState.selectedJob && jmState.data.jobs.length) {
         jmState.selectedJob = jmState.data.jobs[0].name;
@@ -473,12 +483,27 @@ async function jmRefresh() {
 /* ------------------------------------------------------------------ */
 /* Boot / show / hide                                                 */
 /* ------------------------------------------------------------------ */
+let jmBootTimer = null;
+
 function jmBoot() {
     const boot = document.getElementById('jm-boot');
     if (!boot) return;
     boot.classList.remove('hidden');
     boot.style.display = 'flex';
-    setTimeout(() => { boot.classList.add('hidden'); boot.style.display = 'none'; }, 900);
+    const fill = boot.querySelector('.progress-fill');
+    if (fill) {
+        fill.style.transition = 'none';
+        fill.style.width = '0%';
+        void fill.offsetWidth; // force reflow so the transition runs
+        fill.style.transition = 'width 850ms ease';
+        fill.style.width = '100%';
+    }
+    if (jmBootTimer) clearTimeout(jmBootTimer);
+    jmBootTimer = setTimeout(() => {
+        boot.classList.add('hidden');
+        boot.style.display = 'none';
+        jmBootTimer = null;
+    }, 900);
 }
 
 async function jmShow(payload) {
@@ -487,6 +512,14 @@ async function jmShow(payload) {
 
     jmState.open = true;
     container.style.display = 'flex';
+    container.classList.add('visible');
+    // plt parity: macboss.css hides .macos-desktop by default and plt
+    // reveals it in JS on open (startMacBoot). Do the same explicitly
+    // instead of depending only on the ui.css override — without this
+    // the desktop (finder bar, dock, windows) stays hidden and the
+    // manager opens as a black screen.
+    const desktop = container.querySelector('.macos-desktop');
+    if (desktop) desktop.style.display = 'flex';
     jmScale();
     jmRenderDock();
     jmInitDrag();
@@ -494,8 +527,12 @@ async function jmShow(payload) {
 
     jmStartClock();
 
-    await jmLoadJobs();
+    // Open the first window immediately, BEFORE waiting for the job list.
+    // Previously jmOpenWin ran only after `await jmLoadJobs()`, so a slow
+    // or failed server callback left the desktop empty/black.
     jmOpenWin('jobs');
+    await jmLoadJobs();
+    if (jmState.open && jmState.activeWin === 'jobs') jmRenderJobs();
 }
 
 let jmClockTimer = null;
