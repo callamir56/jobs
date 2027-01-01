@@ -1,0 +1,557 @@
+* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+
+:root, html, body {
+    background: transparent !important;
+    background-color: transparent !important;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    overflow: hidden;
+    color: #eef2f6;
+    width: 100vw;
+    height: 100vh;
+}
+
+.hidden { display: none !important; }
+
+/* Toasts */
+#toasts {
+    position: absolute; top: 16px; inset-inline-end: 16px; z-index: 9999;
+    display: flex; flex-direction: column; gap: 8px;
+    pointer-events: none;
+}
+.toast {
+    background: rgba(12, 20, 36, .95); border: 1px solid rgba(255,255,255,.12);
+    border-inline-start: 4px solid #ef4444; border-radius: 8px;
+    padding: 10px 14px; font-size: 13px; min-width: 220px; max-width: 320px;
+    animation: slideIn .25s ease; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    color: #fff; pointer-events: auto;
+}
+.toast.success { border-inline-start-color: #22c55e; }
+.toast.error { border-inline-start-color: #ef4444; }
+@keyframes slideIn { from { transform: translateX(-20px); opacity: 0; } }
+
+/* ============ F6 EMS Dispatch Modal (Clean, Sleek & Minimal) ============ */
+#dispatchModal {
+    position: fixed; inset: 0; z-index: 5000;
+    background: rgba(4, 8, 16, 0.75);
+    display: flex; align-items: center; justify-content: center;
+}
+
+.dispatch-window {
+    width: 620px; max-width: 94vw; max-height: 82vh;
+    background: #0f172a;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    animation: dispatchPop .2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes dispatchPop {
+    from { transform: scale(0.95); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+}
+
+.dispatch-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dispatch-title-group {
+    display: flex; align-items: center; gap: 12px;
+}
+.dispatch-icon { font-size: 24px; }
+.dispatch-title { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; color: #f8fafc; }
+.dispatch-subtitle { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+.dispatch-close-btn {
+    width: 32px; height: 32px; border-radius: 8px; border: none;
+    background: rgba(255, 255, 255, 0.07); color: #94a3b8;
+    font-size: 14px; cursor: pointer; transition: background .15s, color .15s;
+    display: flex; align-items: center; justify-content: center;
+}
+.dispatch-close-btn:hover { background: #ef4444; color: #fff; }
+
+.dispatch-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    max-height: 55vh;
+}
+.dispatch-body::-webkit-scrollbar { width: 6px; }
+.dispatch-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 3px; }
+
+.dispatch-list {
+    display: flex; flex-direction: column; gap: 10px;
+}
+
+.dispatch-card {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 12px 14px;
+    transition: background .15s, border-color .15s;
+}
+.dispatch-card:hover {
+    background: rgba(255, 255, 255, 0.055);
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+.dispatch-card-left {
+    display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1;
+}
+
+.dispatch-card-header {
+    display: flex; align-items: center; gap: 8px;
+}
+
+.dispatch-id-tag {
+    font-size: 10px; font-weight: 800;
+    padding: 2px 7px; border-radius: 4px;
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #f87171; letter-spacing: 0.5px;
+}
+
+.dispatch-status-tag {
+    font-size: 10px; font-weight: 700;
+    padding: 2px 7px; border-radius: 4px;
+    background: rgba(234, 179, 8, 0.15);
+    color: #facc15;
+}
+.dispatch-status-tag.accepted {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+}
+.dispatch-status-tag.accepted-me {
+    background: rgba(34, 197, 94, 0.2);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: #4ade80;
+}
+.dispatch-status-tag.accepted-other {
+    background: rgba(249, 115, 22, 0.18);
+    border: 1px solid rgba(249, 115, 22, 0.4);
+    color: #fb923c;
+}
+
+.dispatch-caller-name {
+    font-size: 14px; font-weight: 700; color: #f1f5f9;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.dispatch-meta-row {
+    display: flex; align-items: center; gap: 12px;
+    font-size: 11.5px; color: #94a3b8;
+}
+
+.dispatch-card-actions {
+    display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+}
+
+.dispatch-act-btn {
+    border: none; border-radius: 7px;
+    padding: 7px 12px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+    font-family: inherit; transition: filter .15s;
+}
+.dispatch-act-btn:hover { filter: brightness(1.15); }
+
+.dispatch-act-btn.accept {
+    background: #15803d; color: #fff;
+}
+.dispatch-act-btn.accepted-active {
+    background: #0d9488; color: #fff;
+}
+.dispatch-act-btn.locked {
+    background: rgba(148, 163, 184, 0.1);
+    color: #94a3b8;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    cursor: not-allowed;
+    opacity: 0.8;
+}
+.dispatch-act-btn.locked:hover {
+    filter: none;
+}
+.dispatch-act-btn.cancel {
+    background: rgba(239, 68, 68, 0.12); color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+.dispatch-act-btn.cancel:hover {
+    background: #dc2626; color: #fff;
+}
+
+.dispatch-empty {
+    text-align: center; padding: 36px 16px;
+}
+.empty-icon { font-size: 38px; margin-bottom: 8px; opacity: 0.8; }
+.empty-title { font-size: 15px; font-weight: 700; color: #cbd5e1; }
+.empty-desc { font-size: 12px; color: #64748b; margin-top: 4px; }
+
+.dispatch-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 12px 18px;
+    background: rgba(255, 255, 255, 0.02);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dispatch-footer-btn {
+    border: none; border-radius: 8px;
+    padding: 8px 14px; font-size: 12px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+    font-family: inherit;
+}
+.dispatch-footer-btn.secondary {
+    background: rgba(255, 255, 255, 0.08); color: #cbd5e1;
+}
+.dispatch-footer-btn.secondary:hover { background: rgba(255, 255, 255, 0.14); }
+.dispatch-footer-btn.primary {
+    background: #2563eb; color: #fff;
+}
+.dispatch-footer-btn.primary:hover { background: #1d4ed8; }
+
+/* ============ Modern Pharmacy Modal ============ */
+#pharmacyModal {
+    position: fixed; inset: 0; z-index: 5000;
+    background: rgba(4, 8, 16, 0.75);
+    display: flex; align-items: center; justify-content: center;
+}
+
+.pharmacy-window {
+    width: 820px; max-width: 94vw; max-height: 86vh;
+    background: #0f172a;
+    border: 1px solid rgba(13, 148, 136, 0.4);
+    border-radius: 16px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    animation: dispatchPop .2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pharmacy-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px;
+    background: rgba(255, 255, 255, 0.03);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.pharmacy-title-group {
+    display: flex; align-items: center; gap: 14px;
+}
+.pharmacy-icon { font-size: 28px; }
+.pharmacy-title { font-size: 17px; font-weight: 800; letter-spacing: 0.5px; color: #f8fafc; }
+.pharmacy-subtitle { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+
+.pharmacy-close-btn {
+    width: 32px; height: 32px; border-radius: 8px; border: none;
+    background: rgba(255, 255, 255, 0.07); color: #94a3b8;
+    font-size: 14px; cursor: pointer; transition: background .15s, color .15s;
+    display: flex; align-items: center; justify-content: center;
+}
+.pharmacy-close-btn:hover { background: #ef4444; color: #fff; }
+
+.pharmacy-body {
+    padding: 20px;
+    overflow-y: auto;
+    max-height: 60vh;
+}
+.pharmacy-body::-webkit-scrollbar { width: 6px; }
+.pharmacy-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 3px; }
+
+.pharmacy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+}
+
+.pharmacy-card {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex; flex-direction: column;
+    align-items: center; text-align: center;
+    position: relative;
+    transition: transform .15s, border-color .15s, background .15s;
+}
+.pharmacy-card:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.055);
+    border-color: rgba(13, 148, 136, 0.5);
+}
+
+.pharmacy-card.locked {
+    opacity: 0.55;
+    filter: grayscale(0.6);
+}
+.pharmacy-card.locked:hover {
+    transform: none;
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+.pharmacy-img-wrapper {
+    width: 90px; height: 90px;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, rgba(13, 148, 136, 0.15) 0%, rgba(15, 23, 42, 0.4) 70%);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    margin-bottom: 12px;
+    position: relative;
+}
+
+.pharmacy-img {
+    max-width: 72px; max-height: 72px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+    transition: transform .2s ease;
+}
+.pharmacy-card:hover .pharmacy-img {
+    transform: scale(1.08);
+}
+
+.pharmacy-item-title {
+    font-size: 15px; font-weight: 700; color: #f8fafc;
+    margin-bottom: 4px;
+}
+
+.pharmacy-item-desc {
+    font-size: 11.5px; color: #94a3b8; line-height: 1.4;
+    min-height: 32px; margin-bottom: 12px;
+}
+
+.pharmacy-price-badge {
+    display: inline-block;
+    padding: 3px 10px; border-radius: 6px;
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #4ade80; font-size: 13px; font-weight: 800;
+    margin-bottom: 14px;
+}
+
+.pharmacy-qty-row {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-bottom: 12px; width: 100%;
+}
+
+.pharmacy-qty-btn {
+    width: 28px; height: 28px; border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f1f5f9; font-weight: 800; font-size: 14px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+}
+.pharmacy-qty-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+.pharmacy-qty-input {
+    width: 50px; height: 28px; text-align: center;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 6px; color: #fff; font-size: 13px; font-weight: 700;
+}
+.pharmacy-qty-input::-webkit-inner-spin-button,
+.pharmacy-qty-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+.pharmacy-total-txt {
+    font-size: 11.5px; color: #cbd5e1; margin-bottom: 10px; font-weight: 600;
+}
+
+.pharmacy-buy-btn {
+    width: 100%;
+    padding: 9px 0; border: none; border-radius: 8px;
+    background: #0d9488; color: #fff;
+    font-size: 13px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background .15s, filter .15s;
+}
+.pharmacy-buy-btn:hover { background: #0f766e; }
+
+.pharmacy-buy-btn.locked {
+    background: rgba(148, 163, 184, 0.12);
+    color: #64748b;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    cursor: not-allowed;
+}
+
+.pharmacy-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.02);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.pharmacy-footer-info {
+    font-size: 12px; color: #64748b;
+}
+.pharmacy-footer-btn {
+    border: none; border-radius: 8px;
+    padding: 8px 16px; font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+}
+.pharmacy-footer-btn.secondary {
+    background: rgba(255, 255, 255, 0.08); color: #cbd5e1;
+}
+.pharmacy-footer-btn.secondary:hover { background: rgba(255, 255, 255, 0.14); }
+
+/* ============ Modern Death / Downed HUD ============ */
+#deathScreen {
+    position: fixed; inset: 0; z-index: 9999;
+    pointer-events: none !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    user-select: none;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+#deathScreen * {
+    pointer-events: none !important;
+}
+
+/* Screen Effects */
+.screen-overlay {
+    position: fixed; inset: 0; pointer-events: none !important; z-index: 10;
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+/* Downed: One-time red sweep + subtle dark vignette */
+.red-pulse-sweep {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    animation: redSweepOnce 1.8s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+}
+@keyframes redSweepOnce {
+    0%   { background-color: rgba(220, 38, 38, 0.45); }
+    40%  { background-color: rgba(220, 38, 38, 0.2); }
+    100% { background-color: transparent; }
+}
+
+.downed-vignette, .downed-tint {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.1) 40%, rgba(0, 0, 0, 0.6) 100%);
+}
+
+/* Finished: Screen Dark Overlay (Blur is applied natively via GTA V DirectX engine) */
+.finished-darkness {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background-color: rgba(6, 10, 18, 0.55);
+}
+
+.death-hud-wrapper {
+    position: absolute; bottom: 32px; left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    pointer-events: none;
+}
+
+.death-card {
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    border-radius: 14px;
+    padding: 14px 18px;
+    min-width: 320px;
+    max-width: 380px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8);
+    display: flex; flex-direction: column; gap: 10px;
+    color: #fff;
+    animation: hudSlideUp .3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes hudSlideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to   { transform: translateY(0); opacity: 1; }
+}
+
+.death-card-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+}
+
+.death-badge {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+.death-badge.downed {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    box-shadow: 0 0 12px rgba(220, 38, 38, 0.5);
+}
+.death-badge.finished {
+    background: linear-gradient(135deg, #7f1d1d, #450a0a);
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    box-shadow: 0 0 12px rgba(185, 28, 28, 0.5);
+}
+
+.heart-pulse {
+    display: inline-block;
+    font-size: 12px;
+    color: #fff;
+    animation: heartbeat 1s infinite alternate;
+}
+@keyframes heartbeat {
+    from { transform: scale(0.9); opacity: 0.7; }
+    to   { transform: scale(1.25); opacity: 1; }
+}
+
+.death-timer-tag {
+    display: flex; align-items: center;
+}
+.death-timer {
+    font-size: 26px; font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 2px;
+    color: #f8fafc;
+    text-shadow: 0 0 12px rgba(239, 68, 68, 0.6);
+    line-height: 1;
+}
+
+.death-card-body {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 8px;
+}
+
+.death-prompt-row {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 12px; color: #cbd5e1;
+}
+.death-prompt-row.finished-lock {
+    justify-content: center;
+    color: #fca5a5;
+    font-size: 11px; font-weight: 600;
+}
+
+.key-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 22px; height: 22px;
+    background: linear-gradient(180deg, #374151, #1f2937);
+    border: 1px solid #4b5563;
+    border-radius: 4px; font-size: 11px; font-weight: 800;
+    color: #f9fafb;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+}
+
+.prompt-label {
+    flex: 1; font-size: 11.5px; font-weight: 600;
+}
+
+.prompt-badge {
+    font-size: 9px; font-weight: 800;
+    padding: 3px 6px; border-radius: 4px;
+    background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4);
+    color: #4ade80; text-transform: uppercase;
+}
+.prompt-badge.cooldown {
+    background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4);
+    color: #f87171;
+}
+.prompt-badge.sent {
+    background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.4);
+    color: #60a5fa;
+}
+
+.lock-icon { font-size: 13px; }

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMS OS</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="boss.css">
+<!-- PLT-style UI (boss desktop + F6 job menu) -->
+<link rel="stylesheet" href="macboss.css">
+<link rel="stylesheet" href="jobmenu.css">
+<link rel="stylesheet" href="swipecard.css">
+<link rel="stylesheet" href="jobmanager.css">
+<!-- unified override layer: loaded last on purpose -->
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+
+<!-- Boss Menu Desktop (Red Theme) -->
+<div id="bossApp" class="hidden">
+  <div class="boss-desktop">
+    <div class="boss-topbar">
+      <div class="boss-topbar-left"><div class="boss-dots"><div class="boss-dot red" onclick="closeBossMenu()"></div><div class="boss-dot yellow"></div><div class="boss-dot green"></div></div><div class="boss-title"><i class="fas fa-hospital"></i> Pillbox Hill Medical - Boss Desktop</div></div>
+      <div class="boss-topbar-right"><span><i class="fas fa-clock"></i> <span id="bossClock">00:00</span></span><button class="close-btn" onclick="closeBossMenu()"><i class="fas fa-times"></i></button></div>
+    </div>
+    <div class="boss-main">
+      <div class="boss-sidebar">
+        <div class="boss-app-item active" data-tab="members" onclick="switchBossTab('members')"><i class="fas fa-users"></i><span>Members</span></div>
+        <div class="boss-app-item" data-tab="ranks" onclick="switchBossTab('ranks')"><i class="fas fa-ranking-star"></i><span>Ranks</span></div>
+        <div class="boss-app-item" data-tab="money" onclick="switchBossTab('money')"><i class="fas fa-vault"></i><span>Society Money</span></div>
+        <div class="boss-app-item" data-tab="clothing" onclick="switchBossTab('clothing')"><i class="fas fa-shirt"></i><span>Rank Outfits</span></div>
+        <div class="boss-app-item" data-tab="news" onclick="switchBossTab('news')"><i class="fas fa-bullhorn"></i><span>News</span></div>
+        <div class="boss-app-item" onclick="closeBossMenu()"><i class="fas fa-power-off"></i><span>Close Desktop</span></div>
+      </div>
+      <div class="boss-content">
+        <div class="boss-window" id="bossWindow-members"><h2><i class="fas fa-users"></i> Members</h2><div id="bossMembersList"></div></div>
+        <div class="boss-window hidden" id="bossWindow-ranks"><h2><i class="fas fa-ranking-star"></i> Ranks</h2><div id="bossRanksList"></div></div>
+        <div class="boss-window hidden" id="bossWindow-money"><h2><i class="fas fa-vault"></i> Society Money</h2><div id="bossMoneyInfo"></div></div>
+        <div class="boss-window hidden" id="bossWindow-clothing"><h2><i class="fas fa-shirt"></i> Rank Outfits</h2><div id="bossClothingList"></div></div>
+        <div class="boss-window hidden" id="bossWindow-news"><h2><i class="fas fa-bullhorn"></i> News</h2><div id="bossNewsList"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- F6 EMS Dispatch System (Custom Clean & Sleek UI) -->
+<div id="dispatchModal" class="hidden" style="display:none;">
+    <div class="dispatch-window">
+        <div class="dispatch-header">
+            <div class="dispatch-title-group">
+                <span class="dispatch-icon">EMS</span>
+                <div>
+                    <div class="dispatch-title" id="dispatchTitleText">EMS Emergency Dispatch</div>
+                    <div class="dispatch-subtitle" id="dispatchCallsCount">0 Active Distress Calls</div>
+                </div>
+            </div>
+            <button id="dispatchCloseBtn" class="dispatch-close-btn" title="Close">X</button>
+        </div>
+
+        <div class="dispatch-body">
+            <div id="dispatchCallsList" class="dispatch-list"></div>
+            <div id="dispatchEmptyState" class="dispatch-empty hidden">
+                <div class="empty-icon">EMS</div>
+                <div class="empty-title" id="emptyTitleText">No Active Emergency Calls</div>
+                <div class="empty-desc" id="emptyDescText">All citizens are safe or already assisted.</div>
+            </div>
+        </div>
+
+        <div class="dispatch-footer">
+            <button id="dispatchClearGpsBtn" class="dispatch-footer-btn secondary">
+                <span id="clearGpsBtnText">Clear GPS Waypoint</span>
+            </button>
+            <button id="dispatchRefreshBtn" class="dispatch-footer-btn primary">
+                <span id="refreshBtnText">Refresh</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Pharmacy Modal (Modern Sleek NUI with ox_inventory item images) -->
+<div id="pharmacyModal" class="hidden" style="display:none;">
+    <div class="pharmacy-window">
+        <div class="pharmacy-header">
+            <div class="pharmacy-title-group">
+                <span class="pharmacy-icon">RX</span>
+                <div>
+                    <div class="pharmacy-title" id="pharmacyTitle">Hospital Medical Pharmacy</div>
+                    <div class="pharmacy-subtitle" id="pharmacySubtitle">EMS supplies & pharmaceuticals</div>
+                </div>
+            </div>
+            <button id="pharmacyCloseBtn" class="pharmacy-close-btn" title="Close (ESC)">X</button>
+        </div>
+
+        <div class="pharmacy-body">
+            <div id="pharmacyGrid" class="pharmacy-grid"></div>
+        </div>
+
+        <div class="pharmacy-footer">
+            <span></span>
+            <button id="pharmacyCloseBottomBtn" class="pharmacy-footer-btn secondary">
+                <span id="pharmacyCloseBtnText">Close</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Death & Downed Modern Screen -->
+<div id="deathScreen" class="hidden" style="display:none;">
+    <!-- Downed Visual Effect: Subtle dark tint + Red pulse sweep -->
+    <div id="downedOverlay" class="screen-overlay hidden" style="display:none;">
+        <div class="downed-tint"></div>
+        <div class="red-pulse-sweep"></div>
+    </div>
+
+    <!-- Finished Visual Effect: Blurred / Darkened Screen -->
+    <div id="finishedOverlay" class="screen-overlay hidden" style="display:none;">
+        <div class="finished-darkness"></div>
+    </div>
+
+    <!-- Floating Minimal HUD Card -->
+    <div class="death-hud-wrapper">
+        <div class="death-card">
+            <div class="death-card-header">
+                <div id="deathStatusBadge" class="death-badge downed">
+                    <span class="heart-pulse">CRIT</span>
+                    <span id="deathStatusText">INCAPACITATED</span>
+                </div>
+                <div class="death-timer-tag">
+                    <span id="deathTimerDigits" class="death-timer">05:00</span>
+                </div>
+            </div>
+
+            <div class="death-card-body">
+                <!-- Downed prompt: G key -->
+                <div id="deathDistressPrompt" class="death-prompt-row">
+                    <kbd class="key-badge">G</kbd>
+                    <span id="distressDesc" class="prompt-label">Call EMS Distress Beacon</span>
+                    <span id="distressStatusTag" class="prompt-badge">READY</span>
+                </div>
+
+                <!-- Finished state: Locked notice -->
+                <div id="deathFinishedPrompt" class="death-prompt-row finished-lock hidden">
+                    <span class="lock-icon">LOCK</span>
+                    <span id="finishedDesc" class="prompt-label">All controls locked • 10m New Life</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================================================================
+     PLT-STYLE BOSS DESKTOP  (macOS / iMac chassis, dock + windows)
+     ================================================================== -->
+<div id="boss-menu-container" style="display: none;">
+  <div class="macintosh-chassis" id="ems-mac-chassis">
+    <div class="screen-area">
+      <div class="crt-screen">
+        <div class="macos-desktop">
+
+          <div class="finder-bar">
+            <div class="pear-logo-small"></div>
+            <div class="finder-items">
+              <span class="active" id="ems-active-app">Desktop</span>
+              <span>File</span>
+              <span>Edit</span>
+              <span>View</span>
+              <span>Window</span>
+              <span>Help</span>
+            </div>
+            <div class="system-stats" style="margin-left: auto; font-weight: 500; font-size: 12px; display: flex; gap: 15px; align-items: center;">
+              <i class="fas fa-wifi"></i>
+              <i class="fas fa-user-md"></i>
+              <span id="ems-mac-clock">--:--</span>
+            </div>
+          </div>
+
+          <div class="mac-dock-container">
+            <div class="mac-dock" id="ems-mac-dock"></div>
+          </div>
+
+          <div id="mac-window-personnel" class="mac-window hidden" data-app="Personnel" style="left: 60px; top: 60px; width: 820px; height: 540px;">
+            <div class="win-header">
+              <div class="win-close" onclick="window.emsCloseWin('personnel')"></div>
+              <div class="win-title">Personnel Records</div>
+            </div>
+            <div class="win-content"><div id="ems-app-personnel"></div></div>
+          </div>
+
+          <div id="mac-window-ranks" class="mac-window hidden" data-app="Ranks" style="left: 130px; top: 90px; width: 760px; height: 520px;">
+            <div class="win-header">
+              <div class="win-close" onclick="window.emsCloseWin('ranks')"></div>
+              <div class="win-title">Ranks &amp; Payscales</div>
+            </div>
+            <div class="win-content"><div id="ems-app-ranks"></div></div>
+          </div>
+
+          <div id="mac-window-treasury" class="mac-window hidden" data-app="Treasury" style="left: 200px; top: 120px; width: 700px; height: 520px;">
+            <div class="win-header">
+              <div class="win-close" onclick="window.emsCloseWin('treasury')"></div>
+              <div class="win-title">Society Treasury</div>
+            </div>
+            <div class="win-content"><div id="ems-app-treasury"></div></div>
+          </div>
+
+          <div id="mac-window-outfits" class="mac-window hidden" data-app="Outfits" style="left: 90px; top: 70px; width: 780px; height: 540px;">
+            <div class="win-header">
+              <div class="win-close" onclick="window.emsCloseWin('outfits')"></div>
+              <div class="win-title">Rank Outfits</div>
+            </div>
+            <div class="win-content"><div id="ems-app-outfits"></div></div>
+          </div>
+
+          <div id="mac-window-news" class="mac-window hidden" data-app="News" style="left: 160px; top: 80px; width: 800px; height: 550px;">
+            <div class="win-header">
+              <div class="win-close" onclick="window.emsCloseWin('news')"></div>
+              <div class="win-title">Hospital Bulletin</div>
+            </div>
+            <div class="win-content"><div id="ems-app-news"></div></div>
+          </div>
+
+          <div id="ems-boot" class="boot-screen">
+            <div class="pear-logo-large"></div>
+            <div class="progress-bar"><div class="progress-fill"></div></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div class="chassis-front"><div class="pear-logo-chin"></div></div>
+  </div>
+</div>
+
+<!-- ==================================================================
+     PLT-STYLE F6 JOB MENU  (side panel, tabs + hexagon grid)
+     ================================================================== -->
+<div id="officer-menu-container" style="display: none;">
+  <div class="officer-menu-wrapper">
+    <div class="officer-menu-header">
+      <div class="header-text">
+        <h1 id="officer-menu-title">INTERACTION</h1>
+        <p id="officer-menu-subtitle">EMS field operations and coordination.</p>
+      </div>
+      <div class="header-actions">
+        <div class="signal-icon"><i class="fas fa-tower-broadcast"></i></div>
+        <div class="close-officer-menu" onclick="window.closeJobMenu()"><i class="fas fa-times"></i></div>
+      </div>
+    </div>
+    <svg class="officer-menu-separator" width="264" height="46" viewBox="0 0 264 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="235" y="16.9" width="12" height="12" rx="1" fill="white"/>
+    </svg>
+    <div class="officer-menu-tabs-wrapper">
+      <div class="officer-menu-tabs" id="job-officer-tabs"></div>
+    </div>
+
+    <div class="hexagon-container" id="job-view-interaction">
+      <div class="hex-grid" id="job-hex-grid"></div>
+    </div>
+
+    <div id="job-view-dispatch" class="hidden">
+      <div class="ems-job-panel" id="job-dispatch-list"></div>
+    </div>
+
+    <div id="job-view-objects" class="hidden">
+      <div class="ems-job-panel" id="job-objects-list"></div>
+    </div>
+
+    <div id="job-view-poses" class="hidden">
+      <div class="poses-grid-container">
+        <div class="poses-grid" id="job-poses-grid"></div>
+      </div>
+    </div>
+
+    <div id="job-view-radio" class="hidden">
+      <div class="ems-job-panel" id="job-radio-panel"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================================================================
+     SWIPE CARD DUTY MINIGAME (1:1 port of plt_departments)
+     ================================================================== -->
+<div id="swipe-card-container" class="hidden">
+  <div class="swipe-card-wrapper">
+    <div class="swipe-card-close" onclick="window.closeSwipeMinigame()"><i class="fas fa-times"></i></div>
+    <div class="card-reader-box">
+      <img src="img/card-reader.png" class="card-reader-img" alt="">
+      <div id="swipe-area" class="swipe-area"></div>
+    </div>
+    <div id="swipe-card-box" class="swipe-card-img-box">
+      <img src="img/card.png" class="card-img" draggable="false" alt="">
+    </div>
+    <div class="swipe-instructions">SWIPE CARD TO LOG IN/OUT</div>
+    <div class="swipe-status" id="swipe-status">WAITING...</div>
+  </div>
+</div>
+
+<!-- ==================================================================
+     ADMIN JOB MANAGER  (/ambulance, /manageambulance, /vn_ambulance)  — same macOS shell as the boss desktop
+     Access: same ESX groups / ACE as the police pack's /managedepts
+     ================================================================== -->
+<div id="job-manager-container" style="display: none;">
+  <div class="macintosh-chassis" id="jm-mac-chassis">
+    <div class="screen-area">
+      <div class="crt-screen">
+        <div class="macos-desktop">
+          <div class="finder-bar">
+            <div class="pear-logo-small"></div>
+            <div class="finder-items">
+              <span class="active" id="jm-active-app">Job Manager</span>
+              <span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span>
+            </div>
+            <div class="system-stats" style="margin-left:auto;font-weight:500;font-size:12px;display:flex;gap:15px;align-items:center;">
+              <i class="fas fa-wifi"></i>
+              <i class="fas fa-user-shield"></i>
+              <span id="jm-clock">--:--</span>
+            </div>
+          </div>
+
+          <div class="mac-dock-container">
+            <div class="mac-dock" id="jm-mac-dock"></div>
+          </div>
+
+          <div id="jm-window-jobs" class="mac-window hidden" data-app="Jobs" style="left: 50px; top: 55px; width: 900px; height: 580px;">
+            <div class="win-header">
+              <div class="win-close" onclick="window.jmCloseWin('jobs')"></div>
+              <div class="win-title">Job Library</div>
+            </div>
+            <div class="win-content"><div id="jm-app-jobs"></div></div>
+          </div>
+
+          <div id="jm-window-grades" class="mac-window hidden" data-app="Ranks" style="left: 120px; top: 80px; width: 820px; height: 560px;">
+            <div class="win-header">
+              <div class="win-close" onclick="window.jmCloseWin('grades')"></div>
+              <div class="win-title">Ranks &amp; Payscales</div>
+            </div>
+            <div class="win-content"><div id="jm-app-grades"></div></div>
+          </div>
+
+          <div id="jm-window-players" class="mac-window hidden" data-app="Players" style="left: 160px; top: 100px; width: 860px; height: 560px;">
+            <div class="win-header">
+              <div class="win-close" onclick="window.jmCloseWin('players')"></div>
+              <div class="win-title">Players</div>
+            </div>
+            <div class="win-content"><div id="jm-app-players"></div></div>
+          </div>
+
+          <div id="jm-boot" class="boot-screen">
+            <div class="pear-logo-large"></div>
+            <div class="progress-bar"><div class="progress-fill"></div></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div class="chassis-front"><div class="pear-logo-chin"></div></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script src="boss.js"></script>
+<script src="macboss.js"></script>
+<script src="jobmenu.js"></script>
+<script src="swipecard.js"></script>
+<script src="jobmanager.js"></script>
+</body>
+</html>
