@@ -513,7 +513,7 @@
     overflow: hidden;
     border-radius: 0;
     border: 0;
-    background: #050606;
+    background: #050606 !important;
     box-shadow: none;
     transform: none !important;
 }
