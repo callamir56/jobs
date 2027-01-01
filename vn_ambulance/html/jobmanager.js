@@ -14,7 +14,7 @@ const JM_RES = (typeof GetParentResourceName === 'function') ? GetParentResource
 const jmState = {
     open: false,
     activeWin: null,
-    data: { jobs: [], protected: [] },
+    data: { jobs: [], protected: [], ambulanceOnly: false },
     players: [],
     error: null,
     selectedJob: null,
@@ -156,7 +156,7 @@ async function jmLoadJobs() {
         return;
     }
     jmState.error = res.error || null;
-    jmState.data = { jobs: res.jobs || [], protected: res.protected || [] };
+    jmState.data = { jobs: res.jobs || [], protected: res.protected || [], ambulanceOnly: res.ambulanceOnly == true };
     if (!jmState.selectedJob && jmState.data.jobs.length) {
         jmState.selectedJob = jmState.data.jobs[0].name;
     }
@@ -214,7 +214,7 @@ function jmRenderJobs() {
                     <input class="ems-input sm" id="jm-job-label-${jmEsc(j.name)}" value="${jmEsc(j.label)}" placeholder="Label">
                     <button class="ems-btn primary sm" title="Save label" onclick="window.jmSaveJob('${jmEsc(j.name)}')"><i class="fas fa-check"></i></button>
                     <button class="ems-btn ghost sm" title="Edit ranks" onclick="window.jmSelectJob('${jmEsc(j.name)}')"><i class="fas fa-ranking-star"></i></button>
-                    <button class="ems-btn danger sm" title="Delete job" onclick="window.jmDeleteJob('${jmEsc(j.name)}')"><i class="fas fa-trash"></i></button>
+                    <button class="ems-btn danger sm" title="Delete job" ${j.protected ? 'disabled' : ''} onclick="window.jmDeleteJob('${jmEsc(j.name)}')"><i class="fas fa-trash"></i></button>
                 </div>
             </div>`).join('');
 
@@ -245,7 +245,7 @@ function jmRenderJobs() {
 
             <div class="ems-scroll">${rows || '<div class="ems-empty"><p>No jobs found</p></div>'}</div>
 
-            <div class="ems-hire">
+            ${jmState.data.ambulanceOnly ? `<div class="ems-note"><i class="fas fa-circle-info"></i> This panel manages the <b>ambulance</b> job only — ranks, salaries and players. Other jobs from the <code>jobs</code> table are hidden here.</div>` : `<div class="ems-hire">
                 <div class="ems-hire-title"><i class="fas fa-plus"></i> Create a new job</div>
                 <div class="jm-create-grid">
                     <input class="ems-input" id="jm-new-name" placeholder="name (e.g. taxi)" maxlength="24">
@@ -254,7 +254,7 @@ function jmRenderJobs() {
                     <button class="ems-btn primary" onclick="window.jmCreateJob()"><i class="fas fa-plus"></i> Create</button>
                 </div>
                 <div class="ems-note"><i class="fas fa-circle-info"></i> Ranks are created automatically (grade 0..n-1, $500 each) — edit them in the Ranks app.</div>
-            </div>
+            </div>`}
         </div>`;
 
     const search = document.getElementById('jm-search');

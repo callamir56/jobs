@@ -77,6 +77,23 @@ local function IsProtected(jobName)
     return false
 end
 
+local function IsAmbulanceJobName(name)
+    if type(name) ~= 'string' then return false end
+    if IsEMSJobName then return IsEMSJobName(name) == true end
+    if name == Config.JobName then return true end
+    for _, jobName in ipairs(Config.JobNames or {}) do
+        if name == jobName then return true end
+    end
+    return false
+end
+
+-- When ambulanceOnly is on, the panel (and every callback behind it) may
+-- only touch the ambulance/EMS jobs. Other jobs stay invisible here.
+local function IsJobAllowedInPanel(jobName)
+    if not JM.ambulanceOnly then return true end
+    return IsAmbulanceJobName(jobName)
+end
+
 -- job names must be safe: lowercase letters, digits and underscores
 local function SanitizeJobName(name)
     if type(name) ~= 'string' then return nil end
@@ -110,12 +127,16 @@ local function FetchJobs()
     end)
     if not ok or not rows then return {} end
 
+    local result = {}
     for _, job in ipairs(rows) do
-        job.grades = FetchJobGrades(job.name)
-        job.protected = IsProtected(job.name)
+        if IsJobAllowedInPanel(job.name) then
+            job.grades = FetchJobGrades(job.name)
+            job.protected = IsProtected(job.name)
+            result[#result + 1] = job
+        end
     end
 
-    return rows
+    return result
 end
 
 ---------------------------------------------------------------------------
@@ -199,7 +220,7 @@ end)
 
 lib.callback.register('vn_ambulance:server:jmJobs', function(src)
     if not HasAccess(src) then return { jobs = {} } end
-    return { jobs = FetchJobs(), protected = JM.protectedJobs or {} }
+    return { jobs = FetchJobs(), protected = JM.protectedJobs or {}, ambulanceOnly = JM.ambulanceOnly == true }
 end)
 
 lib.callback.register('vn_ambulance:server:jmPlayers', function(src)
@@ -234,6 +255,7 @@ lib.callback.register('vn_ambulance:server:jmCreateJob', function(src, payload)
     local label = Trim(payload.label, 60)
     if not name then return false, 'Job name must be lowercase letters/numbers/underscore (2-24)' end
     if not label then return false, 'Job label is required' end
+    if not IsJobAllowedInPanel(name) then return false, 'This panel only manages the ambulance (EMS) job' end
 
     local grades = type(payload.grades) == 'table' and payload.grades or {}
     if #grades == 0 then
@@ -265,6 +287,7 @@ lib.callback.register('vn_ambulance:server:jmUpdateJob', function(src, jobName, 
     jobName = SanitizeJobName(jobName)
     label   = Trim(label, 60)
     if not jobName or not label then return false, 'Invalid job or label' end
+    if not IsJobAllowedInPanel(jobName) then return false, 'This panel only manages the ambulance (EMS) job' end
 
     local exists = MySQL.scalar.await('SELECT name FROM jobs WHERE name = ?', { jobName })
     if not exists then return false, 'Job not found' end
@@ -278,6 +301,7 @@ lib.callback.register('vn_ambulance:server:jmDeleteJob', function(src, jobName)
 
     jobName = SanitizeJobName(jobName)
     if not jobName then return false, 'Invalid job' end
+    if not IsJobAllowedInPanel(jobName) then return false, 'This panel only manages the ambulance (EMS) job' end
     if IsProtected(jobName) then return false, 'This job is protected and cannot be deleted' end
 
     local busy = MySQL.scalar.await('SELECT COUNT(1) FROM users WHERE job = ?', { jobName })
@@ -304,6 +328,7 @@ lib.callback.register('vn_ambulance:server:jmSaveGrade', function(src, jobName, 
     salary  = math.max(0, math.min(100000, math.floor(tonumber(salary) or 0)))
 
     if not jobName or not grade or grade < 0 or not label then return false, 'Invalid rank data' end
+    if not IsJobAllowedInPanel(jobName) then return false, 'This panel only manages the ambulance (EMS) job' end
 
     local rows = FetchJobGrades(jobName)
     local found, maxGrade = false, -1
@@ -339,6 +364,7 @@ lib.callback.register('vn_ambulance:server:jmDeleteGrade', function(src, jobName
     jobName = SanitizeJobName(jobName)
     grade   = tonumber(grade)
     if not jobName or not grade then return false, 'Invalid data' end
+    if not IsJobAllowedInPanel(jobName) then return false, 'This panel only manages the ambulance (EMS) job' end
     if grade <= 0 then return false, 'Grade 0 cannot be deleted' end
 
     local inUse = MySQL.scalar.await(
@@ -362,6 +388,7 @@ lib.callback.register('vn_ambulance:server:jmSetJob', function(src, targetId, jo
     jobName  = SanitizeJobName(jobName)
     grade    = tonumber(grade) or 0
     if not targetId or not jobName then return false, 'Invalid data' end
+    if not IsJobAllowedInPanel(jobName) then return false, 'This panel only manages the ambulance (EMS) job' end
 
     local target = GetXPlayer(targetId)
     if not target then return false, 'Player is not online' end
