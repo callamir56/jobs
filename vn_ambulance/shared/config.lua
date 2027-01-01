@@ -291,6 +291,12 @@ Config.JobManager = {
     -- All of these open this same job-manager panel.
     commands = { 'manageambulance', 'vn_ambulance', 'ambulancejobs' },
 
+    -- /manageambulance is an EMS-only panel: only the ambulance job
+    -- (Config.JobName + Config.JobNames) is shown and manageable; every
+    -- other job in the ESX `jobs` table is hidden and rejected server-side.
+    -- Set to false to manage ALL jobs from this panel again.
+    ambulanceOnly = true,
+
     -- ESX groups allowed to open the manager. Put YOUR admin group name here.
     -- (These are the groups ESX creates with the default SQL: owner/superadmin/admin.)
     esxGroups = { 'owner', 'superadmin', 'admin', 'gamemaster' },
